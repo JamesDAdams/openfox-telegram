@@ -1,0 +1,39 @@
+{
+  "name": "openfox-telegram",
+  "version": "1.0.0",
+  "description": "Forwards OpenFox user questions, security confirmations, and workflow pauses to Telegram so you can reply remotely",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "openfox": {
+    "apiVersion": 2,
+    "displayName": "Telegram Bridge",
+    "description": "Receives OpenFox AI questions, security confirmations, and workflow user steps on Telegram and lets you reply from anywhere",
+    "icon": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#229ED9\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m22 2-7 20-4-9-9-4Z\"/><path d=\"M22 2 11 13\"/></svg>",
+    "entry": "./dist/index.js",
+    "capabilities": [
+      "hooks",
+      "settings",
+      "ui",
+      "rpc",
+      "notifications"
+    ],
+    "timeoutMs": 15000
+  },
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run --passWithNoTests",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "tsup": "^8.4.0",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.0"
+  },
+  "license": "MIT"
+}
