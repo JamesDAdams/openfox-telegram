@@ -1,6 +1,6 @@
 {
   "name": "openfox-telegram",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Forwards OpenFox user questions, security confirmations, and workflow pauses to Telegram so you can reply remotely",
   "type": "module",
   "main": "./dist/index.js",
