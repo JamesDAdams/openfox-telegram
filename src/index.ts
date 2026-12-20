@@ -18,25 +18,6 @@ const HOOK_EVENTS: PluginHookEvent[] = [
   'message.created',
 ]
 
-export function buildSessionControlNode(sessionEnabled: boolean, bridgeEnabled: boolean) {
-  return {
-    type: 'stack',
-    direction: 'row',
-    gap: 'xs',
-    align: 'center',
-    children: [
-      {
-        type: 'toggle',
-        id: 'sessionTelegram',
-        enabled: sessionEnabled,
-        disabled: !bridgeEnabled,
-        label: { en: 'Telegram', fr: 'Telegram' },
-        onChange: { kind: 'rpc', method: 'telegram.toggleSession' },
-      },
-    ],
-  }
-}
-
 export function register(registry: PluginRegistry): void {
   const { context } = registry
   const bridge = new TelegramBridge(context)
@@ -140,36 +121,6 @@ export function register(registry: PluginRegistry): void {
         ],
       },
     ],
-  })
-
-  registry.registerUiComponent({
-    id: 'telegram-session-toggle',
-    zone: 'composer.top',
-    visibleWhen: { hasSession: true },
-    component: buildSessionControlNode(true, false),
-    contentSource: {
-      kind: 'rpc',
-      method: 'telegram.getSessionControl',
-      refreshMs: 5000,
-    },
-  })
-
-  registry.registerRpc('telegram.getSessionControl', async (_params, rpcCtx) => {
-    const settings = bridge.getSettings()
-    const enabled = rpcCtx.sessionId ? bridge.isSessionEnabled(rpcCtx.sessionId) : false
-    return {
-      content: buildSessionControlNode(enabled, settings.enabled),
-    }
-  })
-
-  registry.registerRpc('telegram.toggleSession', async (_params, rpcCtx) => {
-    const sessionId = rpcCtx.sessionId
-    if (!sessionId) return { enabled: false }
-    const enabled = bridge.toggleSession(sessionId)
-    return {
-      enabled,
-      content: buildSessionControlNode(enabled, bridge.getSettings().enabled),
-    }
   })
 
   registry.registerRpc('telegram.checkStatus', async () => bridge.checkStatus())

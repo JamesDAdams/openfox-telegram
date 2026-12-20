@@ -59,7 +59,6 @@ export class TelegramBridge {
   private readonly messageReplyMap = new Map<string, string>()
   private readonly activeFreeTextByChat = new Map<string, string>()
   private readonly threadUnsupportedChats = new Set<string>()
-  private sessionModesCache: Record<string, boolean> | null = null
   private threadMapCache: Record<string, number> | null = null
   private nextCallbackSeq = 1
 
@@ -101,51 +100,6 @@ export class TelegramBridge {
 
   getSettings(): TelegramSettings {
     return parseSettings(this.context.settings())
-  }
-
-  private loadSessionModes(): Record<string, boolean> {
-    if (this.sessionModesCache) return this.sessionModesCache
-    const raw = this.context.storage.get('sessionModes')
-    if (typeof raw === 'string') {
-      try {
-        const parsed = JSON.parse(raw) as unknown
-        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-          const clean: Record<string, boolean> = {}
-          for (const [k, v] of Object.entries(parsed)) {
-            if (typeof v === 'boolean') clean[k] = v
-          }
-          this.sessionModesCache = clean
-          return clean
-        }
-      } catch {
-        // ignore invalid storage payload
-      }
-    }
-    this.sessionModesCache = {}
-    return this.sessionModesCache
-  }
-
-  private saveSessionModes(next: Record<string, boolean>): void {
-    this.sessionModesCache = next
-    this.context.storage.set('sessionModes', JSON.stringify(next))
-  }
-
-  isSessionEnabled(sessionId: string): boolean {
-    const modes = this.loadSessionModes()
-    const explicit = modes[sessionId]
-    if (typeof explicit === 'boolean') return explicit
-    return this.getSettings().defaultSessionMode === 'all'
-  }
-
-  setSessionEnabled(sessionId: string, enabled: boolean): boolean {
-    const modes = { ...this.loadSessionModes(), [sessionId]: enabled }
-    this.saveSessionModes(modes)
-    this.context.publish('telegram-session-toggle', `${sessionId}:sessionTelegram`, enabled)
-    return enabled
-  }
-
-  toggleSession(sessionId: string): boolean {
-    return this.setSessionEnabled(sessionId, !this.isSessionEnabled(sessionId))
   }
 
   private loadThreadMap(): Record<string, number> {
@@ -333,8 +287,7 @@ export class TelegramBridge {
         !settings.enabled ||
         !settings.notifyOnQuestions ||
         !this.api ||
-        settings.allowedChatIds.size === 0 ||
-        !this.isSessionEnabled(payload.sessionId)
+        settings.allowedChatIds.size === 0
       ) {
         return
       }
@@ -356,8 +309,7 @@ export class TelegramBridge {
         !settings.enabled ||
         !settings.notifyOnConfirmations ||
         !this.api ||
-        settings.allowedChatIds.size === 0 ||
-        !this.isSessionEnabled(payload.sessionId)
+        settings.allowedChatIds.size === 0
       ) {
         return
       }
@@ -388,8 +340,7 @@ export class TelegramBridge {
           !settings.enabled ||
           !settings.notifyOnWorkflowWait ||
           !this.api ||
-          settings.allowedChatIds.size === 0 ||
-          !this.isSessionEnabled(payload.sessionId)
+          settings.allowedChatIds.size === 0
         ) {
           return
         }
@@ -405,8 +356,7 @@ export class TelegramBridge {
         !settings.enabled ||
         !settings.forwardAiMessages ||
         !this.api ||
-        settings.allowedChatIds.size === 0 ||
-        !this.isSessionEnabled(payload.sessionId)
+        settings.allowedChatIds.size === 0
       ) {
         return
       }

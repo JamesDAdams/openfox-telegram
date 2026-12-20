@@ -102,26 +102,6 @@ export const SETTINGS_SCHEMA: PluginSettingsSchema = {
       default: '',
     },
     {
-      key: 'defaultSessionMode',
-      type: 'select',
-      label: { en: 'Conversation mode', fr: 'Mode par conversation' },
-      description: {
-        en: 'You can override this individually using the Telegram toggle above each conversation chat box.',
-        fr: 'Vous pouvez activer ou désactiver Telegram pour chaque conversation grâce au bouton au-dessus de la zone de saisie.',
-      },
-      default: 'all',
-      options: [
-        {
-          value: 'all',
-          label: { en: 'Enabled for all conversations (unless disabled)', fr: 'Actif sur toutes les conversations (sauf désactivées)' },
-        },
-        {
-          value: 'opt_in',
-          label: { en: 'Only conversations where Telegram is enabled', fr: 'Uniquement les conversations activées' },
-        },
-      ],
-    },
-    {
       key: 'useThreads',
       type: 'boolean',
       label: { en: 'One Telegram topic per conversation', fr: 'Un sujet (Topic) par conversation' },
@@ -210,7 +190,6 @@ export function parseSettings(raw: Record<string, PluginSettingValue | undefined
     enabled: raw['enabled'] === true,
     botToken: typeof raw['botToken'] === 'string' ? raw['botToken'].trim() : '',
     allowedChatIds: parseAllowedChatIds(typeof raw['allowedChatIds'] === 'string' ? raw['allowedChatIds'] : ''),
-    defaultSessionMode: raw['defaultSessionMode'] === 'opt_in' ? 'opt_in' : 'all',
     useThreads: raw['useThreads'] !== false,
     forwardAiMessages: raw['forwardAiMessages'] !== false,
     notifyOnQuestions: raw['notifyOnQuestions'] !== false,

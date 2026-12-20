@@ -556,20 +556,13 @@ describe('TelegramBridge', () => {
     ])
     expect(uiActions).toHaveLength(1)
     expect(uiPanels).toHaveLength(1)
-    expect(uiComponents).toHaveLength(1)
+    expect(uiComponents).toHaveLength(0)
     expect([...rpcs.keys()]).toEqual([
-      'telegram.getSessionControl',
-      'telegram.toggleSession',
       'telegram.checkStatus',
       'telegram.status',
       'telegram.sync',
       'telegram.test',
     ])
-
-    const toggleRes = (await rpcs.get('telegram.toggleSession')!({}, { sessionId: 'sess-x', workdir: '/tmp' })) as {
-      enabled: boolean
-    }
-    expect(toggleRes.enabled).toBe(false)
 
     const checkRes = (await rpcs.get('telegram.checkStatus')!({}, { sessionId: 's', workdir: '/tmp' })) as {
       ok: boolean
@@ -591,26 +584,11 @@ describe('TelegramBridge', () => {
       enabled: true,
       botToken: '123:token',
       allowedChatIds: '-100555666',
-      defaultSessionMode: 'opt_in',
       useThreads: true,
       forwardAiMessages: true,
     })
     const bridge = new TelegramBridge(mockCtx.context, () => mockApi.api)
     bridge.syncConfig()
-
-    // Session 1 is NOT enabled yet (opt_in mode) -> nothing sent
-    await bridge.handleHook(
-      hookPayload(
-        'message.created',
-        { role: 'assistant', isSubAgent: false, isSystemGenerated: false, text: 'Ignored msg' },
-        'sess-1',
-      ),
-    )
-    expect(mockApi.sent).toHaveLength(0)
-
-    // Enable sess-1 and sess-2
-    bridge.setSessionEnabled('sess-1', true)
-    bridge.setSessionEnabled('sess-2', true)
 
     // Sub-agent, user, system-generated, or tool-only (empty text) messages must NOT be forwarded
     await bridge.handleHook(

@@ -149,13 +149,10 @@ export interface PluginRegistry {
   registerRpc(method: string, handler: PluginRpcHandler): void
 }
 
-export type TelegramSessionMode = 'all' | 'opt_in'
-
 export interface TelegramSettings {
   enabled: boolean
   botToken: string
   allowedChatIds: Set<string>
-  defaultSessionMode: TelegramSessionMode
   useThreads: boolean
   forwardAiMessages: boolean
   notifyOnQuestions: boolean
